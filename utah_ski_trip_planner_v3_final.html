@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Utah Ski Trip Planner — V3</title>
+<style>
+:root{--ink:#172b3a;--muted:#637887;--blue:#176b87;--ice:#eaf4f7;--line:#dce6eb;--paper:#fff;--bg:#f3f7f9;--green:#1c805d;--amber:#a96b16}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(125deg,#102d43,#176b87);color:white;padding:42px 22px 36px}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800;color:#b8e4ee}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.04;margin:10px 0}header p{max-width:650px;color:#d8eaf0;margin:12px 0 0}
+main{padding:26px 0 60px}.layout{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.panel,.resort,.summary{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #1b3b4a0a}
+.panel{padding:20px;position:sticky;top:14px}.panel h2,.section-title{font-size:18px;margin:0 0 15px}
+label{display:block;font-size:12px;font-weight:750;color:#405868;margin:12px 0 5px}
+input,select{width:100%;padding:10px 11px;border:1px solid #cbd9e0;border-radius:9px;background:white;color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid #8bc8d7;border-color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checks{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}.checks label{display:flex;align-items:center;gap:6px;margin:0;font-weight:600}.checks input{width:auto}
+button{border:0;border-radius:10px;background:#176b87;color:#fff;padding:12px 16px;font-weight:800;font:inherit;cursor:pointer}
+button:hover{background:#10546c}.secondary{background:#e9f2f5;color:#174b60}.secondary:hover{background:#d9eaf0}
+.actions{display:flex;gap:9px;margin-top:18px}.actions button{flex:1}
+.note{font-size:11px;color:var(--muted);margin-top:12px}
+.results{min-width:0}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px}.topline h2{margin:0;font-size:21px}
+.status{font-size:12px;color:var(--muted)}.summary{padding:18px;margin-bottom:14px;background:#f9fcfd}
+.summary strong{font-size:17px}.summary p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.cards{display:grid;gap:13px}.resort{padding:17px}.resort-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.resort h3{margin:0;font-size:19px}.location{color:var(--muted);font-size:12px}
+.score{min-width:74px;text-align:center;border-radius:12px;background:var(--ice);padding:8px 10px;color:#14566d}
+.score b{font-size:25px;display:block;line-height:1.1}.score small{font-size:10px;font-weight:800;text-transform:uppercase}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.metric{background:#f5f8fa;border-radius:9px;padding:9px}.metric span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:800}.metric b{font-size:14px}
+.bar{height:7px;background:#e7eef1;border-radius:10px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:#2691a8;border-radius:10px}
+.detail{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}.cost{font-size:15px;color:var(--ink);font-weight:800}
+.breakdown{font-size:12px;color:var(--muted);margin-top:7px}
+.tag{display:inline-block;background:#eaf5ef;color:var(--green);font-size:10px;font-weight:800;padding:3px 7px;border-radius:20px;margin-top:8px}
+.tag.warn{background:#fff4e4;color:var(--amber)}
+.smallprint{font-size:11px;color:var(--muted);margin-top:16px}
+.edit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.edit-grid label{font-size:10px;margin:0 0 4px}.edit-grid input{padding:7px;font-size:12px}
+.footer{color:var(--muted);font-size:11px;margin-top:22px}a{color:#176b87;font-weight:700}button:disabled{opacity:.5;cursor:not-allowed}.preset-help{font-size:11px;color:var(--muted)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.panel{position:static}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.wrap{padding:0 13px}.edit-grid{grid-template-columns:repeat(2,1fr)}.resort{padding:13px}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">Utah • Mountain trip planning • Version 3</div><h1>Find your best ski day.</h1><p>One quick plan. Automatic weather research. Clear cost estimates. A shareable report for your group or class.</p></div></header>
+<main class="wrap">
+<div class="layout">
+<aside class="panel">
+<h2>Your trip</h2>
+<div class="two">
+<div><label for="date">Start date</label><input id="date" type="date"></div>
+<div><label for="days">Ski days</label><select id="days"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+</div>
+<div class="two">
+<div><label for="people">People</label><input id="people" type="number" min="1" max="20" value="2"></div>
+<div><label for="budget">Total budget ($)</label><input id="budget" type="number" min="0" value="400"></div>
+</div>
+<div class="checks" style="margin-top:14px">
+<label><input type="radio" name="preset" value="budget" checked> Budget day</label>
+<label><input type="radio" name="preset" value="powder"> Powder trip</label>
+<label><input type="radio" name="preset" value="family"> Family day</label>
+</div>
+<label for="ability">Group ability</label><select id="ability"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option><option value="mixed">Mixed group</option></select>
+<label for="priority">What matters most?</label><select id="priority"><option value="balanced">Balanced day</option><option value="powder">Fresh powder</option><option value="challenge">Challenging terrain</option><option value="family">Easy, family-friendly runs</option><option value="budget">Lowest total cost</option></select>
+<div class="checks">
+<label><input id="rentals" type="checkbox" checked> Rentals</label>
+<label><input id="hotel" type="checkbox"> Hotel</label>
+<label><input id="food" type="checkbox" checked> Food</label>
+</div>
+<div class="checks" style="margin-top:14px"><label><input id="history" type="checkbox" checked> Use recent 7/30-day history if forecast is unavailable</label></div>
+<div class="actions"><button id="plan">Compare resorts</button><button class="secondary" id="reset" type="button">Reset</button></div>
+<div class="actions"><button class="secondary" id="export" type="button" disabled>Copy report for Google Docs</button></div>
+<div class="actions"><button class="secondary" id="copyLink" type="button">Copy website link</button></div>
+<label for="siteUrl">Published website address</label><input id="siteUrl" type="url" placeholder="Paste your GitHub Pages link here">
+<p class="note" id="shareNote">Once the site is published, paste its public HTTPS address here to copy a link into Google Docs.</p>
+<p class="note">Estimates are for the whole group. Prices are starter estimates—edit each resort's rates below to match your research.</p>
+</aside>
+<section class="results">
+<div class="topline"><h2>Your resort comparison</h2><span class="status" id="updated">Not yet calculated</span></div>
+<div class="summary" id="recommendation"><strong>Ready when you are.</strong><p>Enter your trip details and compare all three Utah resorts.</p></div>
+<div class="cards" id="cards"></div>
+<p class="smallprint">Weather is requested from Open-Meteo when you compare resorts. Forecast availability depends on how far ahead your selected date is. Snowfall shown is forecast snowfall for that date, not measured snow depth. Resort rates below are editable planning estimates, not live quotes. Confirm lift tickets, rentals, lodging, operating status, and conditions with the resort before you go.</p>
+<div class="footer">Scoring: weather & snow 40 points • budget fit 30 points • ability and trip preferences 30 points. Forecast and calculation timestamps are shown after each comparison.</div>
+</section>
+</div>
+</main>
+<script>
+const resorts=[
+ {id:"park",name:"Park City Mountain",place:"Park City, Utah",lat:40.6514,lon:-111.5080,terrain:{beginner:25,intermediate:40,advanced:35},rates:{lift:190,rental:55,food:30,hotel:260,transport:25},recent:0,openRuns:0},
+ {id:"snow",name:"Snowbasin Resort",place:"Huntsville, Utah",lat:41.2161,lon:-111.8569,terrain:{beginner:20,intermediate:40,advanced:40},rates:{lift:175,rental:50,food:28,hotel:220,transport:18},recent:0,openRuns:0},
+ {id:"powder",name:"Powder Mountain",place:"Eden, Utah",lat:41.3790,lon:-111.7810,terrain:{beginner:20,intermediate:35,advanced:45},rates:{lift:150,rental:45,food:25,hotel:190,transport:20},recent:0,openRuns:0}
+];
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+function dateString(d){return d.toISOString().slice(0,10)}
+function scoreResort(r,trip,w){
+ const days=trip.days, ppl=trip.people;
+ const lodging=trip.hotel?r.rates.hotel*days:0;
+ const lift=r.rates.lift*ppl*days, rentals=trip.rentals?r.rates.rental*ppl*days:0;
+ const food=trip.food?r.rates.food*ppl*days:0, transport=r.rates.transport*days;
+ const total=lift+rentals+food+lodging+transport;
+ const snow=w?.snow??null, temp=w?.temp??null, wind=w?.wind??null;
+ // Historical conditions are context only; they do not score as a future forecast.
+ let weather=20;
+ if(!w?.period){
+  if(snow!==null) weather+=Math.min(12,snow*2.4);
+  if(temp!==null) weather+=Math.max(0,8-Math.abs(temp-(-4))*1.2);
+  if(wind!==null) weather+=Math.max(0,8-wind*.22);
+ }
+ weather=Math.max(0,Math.min(40,weather));
+ const budget=trip.budget>0?Math.max(0,Math.min(30,30*(trip.budget/Math.max(total,1)))):0;
+ let terrainFit;
+ if(trip.ability==="mixed") terrainFit=25;
+ else if(trip.ability==="beginner") terrainFit=r.terrain.beginner/25*30;
+ else if(trip.ability==="intermediate") terrainFit=r.terrain.intermediate/40*30;
+ else terrainFit=r.terrain.advanced/45*30;
+ let pref=0;
+ if(trip.priority==="powder")pref=(w?.period?5:(snow===null?5:Math.min(10,snow*2)));
+ else if(trip.priority==="challenge")pref=r.terrain.advanced/45*10;
+ else if(trip.priority==="family")pref=r.terrain.beginner/25*10;
+ else if(trip.priority==="budget")pref=budget/3;
+ else pref=7;
+ const score=Math.round(Math.min(100,weather+budget+terrainFit+pref));
+ return {total,lift,rentals,food,lodging,transport,weather,budget,terrainFit,pref,score,snow,temp,wind};
+}
+let lastReport = null;
+async function getHistory(r, daysBack){
+ const end=new Date(); end.setDate(end.getDate()-1);
+ const start=new Date(end); start.setDate(start.getDate()-(daysBack-1));
+ const fmt=d=>d.toISOString().slice(0,10);
+ const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${r.lat}&longitude=${r.lon}&start_date=${fmt(start)}&end_date=${fmt(end)}&daily=snowfall_sum,temperature_2m_mean,wind_speed_10m_max&temperature_unit=celsius&wind_speed_unit=kmh&timezone=America%2FDenver`;
+ try{
+  const res=await fetch(url); if(!res.ok) throw Error("History unavailable");
+  const d=await res.json(); const vals=d.daily?.snowfall_sum||[];
+  const valid=vals.filter(v=>v!==null); if(!valid.length) throw Error("No historical data");
+  const avg=arr=>{const a=arr.filter(v=>v!==null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+  return {snow:valid.reduce((a,b)=>a+b,0),temp:avg(d.daily.temperature_2m_mean),wind:avg(d.daily.wind_speed_10m_max),period:daysBack,source:"Historical archive"};
+ }catch(e){return null}
+}
+async function getHistoricalDate(r,date){
+ const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${r.lat}&longitude=${r.lon}&start_date=${date}&end_date=${date}&daily=snowfall_sum,temperature_2m_mean,wind_speed_10m_max&temperature_unit=celsius&wind_speed_unit=kmh&timezone=America%2FDenver`;
+ try{
+  const res=await fetch(url); if(!res.ok) throw Error("Archive unavailable");
+  const d=await res.json(); if(!d.daily?.time?.length) throw Error("No archive for date");
+  return {snow:d.daily.snowfall_sum?.[0]??null,temp:d.daily.temperature_2m_mean?.[0]??null,wind:d.daily.wind_speed_10m_max?.[0]??null,period:1,historicalDate:true,source:"Selected date (historical archive)"};
+ }catch(e){return {snow:null,temp:null,wind:null,source:"Historical data unavailable"}}
+}
+async function getWeather(r,date){
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&daily=snowfall_sum,temperature_2m_mean,wind_speed_10m_max&temperature_unit=celsius&wind_speed_unit=kmh&timezone=America%2FDenver&start_date=${date}&end_date=${date}`;
+ try{
+  const res=await fetch(url);if(!res.ok)throw Error("Forecast unavailable");
+  const d=await res.json();if(!d.daily||!d.daily.time||!d.daily.time.length)throw Error("No forecast for this date");
+  return {snow:d.daily.snowfall_sum?.[0]??null,temp:d.daily.temperature_2m_mean?.[0]??null,wind:d.daily.wind_speed_10m_max?.[0]??null,source:"Open-Meteo"};
+ }catch(e){return {snow:null,temp:null,wind:null,source:"Forecast unavailable"}}
+}
+function renderCard(r,s){
+ const within=s.total<=$("budget").value;
+ const weatherText=s.snow===null?"Forecast unavailable":`${s.snow.toFixed(1)} cm`;
+ const tempText=s.temp===null?"—":`${Math.round(s.temp)}°C`;
+ const windText=s.wind===null?"—":`${Math.round(s.wind)} km/h`;
+ return `<article class="resort">
+ <div class="resort-head"><div><h3>${r.name}</h3><div class="location">${r.place}</div><span class="tag ${within?"":"warn"}">${within?"Within budget":"Over budget"}</span></div>
+ <div class="score"><b>${s.score}</b><small>out of 100</small></div></div>
+ <div class="metrics">
+ <div class="metric"><span>${s.period?"Historical snow":"Forecast snow"}</span><b>${weatherText}</b></div>
+ <div class="metric"><span>Mean temp</span><b>${tempText}</b></div>
+ <div class="metric"><span>Max wind</span><b>${windText}</b></div>
+ <div class="metric"><span>Estimated total</span><b>${money(s.total)}</b></div>
+ </div>
+ <div class="detail"><span>Weather & snow</span><b>${Math.round(s.weather)}/40</b></div><div class="bar"><i style="width:${s.weather/40*100}%"></i></div>
+ <div class="detail"><span>Budget fit</span><b>${Math.round(s.budget)}/30</b></div><div class="bar"><i style="width:${s.budget/30*100}%"></i></div>
+ <div class="detail"><span>Ability & preferences</span><b>${Math.round(s.terrainFit+s.pref)}/30</b></div><div class="bar"><i style="width:${Math.min(100,(s.terrainFit+s.pref)/30*100)}%"></i></div>
+ <div class="breakdown">${s.snow===null?"Weather source: unavailable":(s.period?(s.historicalDate?"Selected date: historical archive":`${s.period}-day historical context`):"Selected date: forecast")} · ${s.period?"Historical conditions are not a future prediction.":"Forecast may change before your trip."}</div>
+ <div class="breakdown">Lift tickets ${money(s.lift)} · Rentals ${money(s.rentals)} · Food ${money(s.food)} · Hotel ${money(s.lodging)} · Transport estimate ${money(s.transport)}</div>
+ <div class="edit-grid">
+ ${["lift","rental","food","hotel","transport"].map(k=>`<div><label>${({lift:"Lift ticket / person / day",rental:"Rental / person / day",food:"Food / person / day",hotel:"Hotel / night",transport:"Transport / day"})[k]}</label><input type="number" min="0" data-resort="${r.id}" data-rate="${k}" value="${r.rates[k]}"></div>`).join("")}
+ <div><label>Recent snowfall (cm, manual)</label><input type="number" min="0" data-resort="${r.id}" data-rate="recent" value="${r.recent}"></div>
+ </div></article>`;
+}
+async function compare(){
+ const date=$("date").value;if(!date){alert("Choose a trip date first.");return}
+ const trip={days:+$("days").value,people:Math.max(1,+$("people").value||1),budget:+$("budget").value,ability:$("ability").value,priority:$("priority").value,rentals:$("rentals").checked,hotel:$("hotel").checked,food:$("food").checked};
+ $("plan").disabled=true;$("plan").textContent="Checking weather…";
+ const selectedDay=new Date(date+"T12:00:00");
+ const today=new Date(); today.setHours(0,0,0,0);
+ const isPast=selectedDay<today;
+ const weather=await Promise.all(resorts.map(async r=>{
+  if(isPast) return await getHistoricalDate(r,date);
+  const forecast=await getWeather(r,date);
+  if(forecast.snow!==null || !$("history").checked) return forecast;
+  const recent=await getHistory(r,7);
+  if(recent) return {...recent, source:"Past 7 days (historical context)"};
+  const month=await getHistory(r,30);
+  return month?{...month,source:"Past 30 days (historical context)"}:forecast;
+ }));
+ const results=resorts.map((r,i)=>({r,s:scoreResort(r,trip,weather[i])})).sort((a,b)=>b.s.score-a.s.score);
+ lastReport={date,trip,results,checkedAt:new Date()};
+ $("cards").innerHTML=results.map(x=>renderCard(x.r,x.s)).join("");
+ $("export").disabled=false;
+ const best=results[0],under=results.filter(x=>x.s.total<=trip.budget);
+ $("recommendation").innerHTML=`<strong>${under.length?`Best match: ${under[0].r.name}`:`Top score: ${best.r.name} (but check the budget)`}</strong><p>${under.length?`It has the highest score among options estimated within your ${money(trip.budget)} budget.`:`No resort estimate fits within ${money(trip.budget)}. Consider changing dates, costs, or budget.`} Scores are planning estimates, not guarantees of snow quality or resort suitability.</p>`;
+ $("updated").textContent=`Checked ${new Date().toLocaleString()} · forecast date ${date}`;
+ $("plan").disabled=false;$("plan").textContent="Compare resorts";
+}
+$("cards").addEventListener("change",e=>{
+ const el=e.target;if(!el.dataset.resort)return;
+ const r=resorts.find(x=>x.id===el.dataset.resort);if(r)r.rates[el.dataset.rate]=Math.max(0,+el.value||0);
+ if(el.dataset.rate==="recent")r.recent=Math.max(0,+el.value||0);
+});
+$("plan").addEventListener("click",compare);
+
+function buildReport(){
+ if(!lastReport)return "";
+ const {date,trip,results,checkedAt}=lastReport;
+ const lines=["UTAH SKI TRIP PLANNER — RESORT COMPARISON",`Report generated: ${checkedAt.toLocaleString()}`,`Trip date: ${date} | Ski days: ${trip.days} | People: ${trip.people}`,`Ability: ${trip.ability} | Priority: ${trip.priority}`,`Budget: ${money(trip.budget)} | Rentals: ${trip.rentals?"Yes":"No"} | Hotel: ${trip.hotel?"Yes":"No"} | Food: ${trip.food?"Yes":"No"}`,"","Scoring: weather & snow 40; budget fit 30; ability/preferences 30.","Prices are editable planning estimates, not live quotes. Historical weather is context only, not a forecast.","Weather source: Open-Meteo forecast or historical archive; source type is shown per resort.",""];
+ results.forEach(({r,s},i)=>{
+  lines.push(`${i+1}. ${r.name} — ${s.score}/100`);
+  lines.push(`Estimated group cost: ${money(s.total)} (lift ${money(s.lift)}, rentals ${money(s.rentals)}, food ${money(s.food)}, hotel ${money(s.lodging)}, transport ${money(s.transport)})`);
+  lines.push(`Snow: ${s.snow===null?"Unavailable":s.period?`${s.snow.toFixed(1)} cm over past ${s.period} days (historical)`:`${s.snow.toFixed(1)} cm forecast for selected date`}; temperature: ${s.temp===null?"Unavailable":s.temp.toFixed(1)+"°C"}; wind: ${s.wind===null?"Unavailable":s.wind.toFixed(1)+" km/h"}.`);
+  lines.push(`Score breakdown: weather ${Math.round(s.weather)}/40; budget ${Math.round(s.budget)}/30; ability/preferences ${Math.round(s.terrainFit+s.pref)}/30.`,"");
+ });
+ lines.push("Verify resort operations, lift tickets, rentals, lodging, and mountain conditions with official providers before travel.");
+ return lines.join("\n");
+}
+$("export").addEventListener("click",async()=>{
+ const report=buildReport();
+ try{await navigator.clipboard.writeText(report);}
+ catch(e){const area=document.createElement("textarea");area.value=report;document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();}
+ $("export").textContent="Copied — paste into Google Docs";
+ setTimeout(()=>$("export").textContent="Copy report for Google Docs",2500);
+});
+
+
+function applyPreset(kind){
+ if(kind==="budget"){
+  $("people").value=2;$("budget").value=400;$("days").value="1";$("ability").value="intermediate";
+  $("priority").value="budget";$("rentals").checked=true;$("hotel").checked=false;$("food").checked=true;
+ }else if(kind==="powder"){
+  $("people").value=2;$("budget").value=1200;$("days").value="2";$("ability").value="advanced";
+  $("priority").value="powder";$("rentals").checked=true;$("hotel").checked=true;$("food").checked=true;
+ }else{
+  $("people").value=4;$("budget").value=900;$("days").value="1";$("ability").value="mixed";
+  $("priority").value="family";$("rentals").checked=true;$("hotel").checked=true;$("food").checked=true;
+ }
+}
+document.querySelectorAll('input[name="preset"]').forEach(el=>el.addEventListener("change",()=>applyPreset(el.value)));
+$("copyLink").addEventListener("click",async()=>{
+ const entered=$("siteUrl").value.trim();
+ const candidate=entered || ((location.protocol==="https:"||location.protocol==="http:")?location.href.split("?")[0]:"");
+ if(!candidate || !/^https?:\/\//i.test(candidate)){
+  $("shareNote").textContent="This copy is not hosted yet. Publish the folder with GitHub Pages, then paste its HTTPS link above.";
+  return;
+ }
+ try{await navigator.clipboard.writeText(candidate);$("shareNote").textContent="Website link copied. Paste it into your Google Doc or share it with your group.";}
+ catch(e){$("shareNote").textContent="Copy was blocked by the browser. Select and copy the address above: "+candidate;}
+});
+
+$("reset").addEventListener("click",()=>{ $("date").value=dateString(new Date());
+if(location.protocol==="https:"||location.protocol==="http:") $("siteUrl").value=location.href.split("?")[0];
+applyPreset("budget");$("days").value="1";$("people").value=2;$("budget").value=400;$("ability").value="intermediate";$("priority").value="balanced";$("rentals").checked=true;$("hotel").checked=false;$("food").checked=true;$("history").checked=true;lastReport=null;$("export").disabled=true;resorts[0].rates={lift:190,rental:55,food:30,hotel:260,transport:25};resorts[1].rates={lift:175,rental:50,food:28,hotel:220,transport:18};resorts[2].rates={lift:150,rental:45,food:25,hotel:190,transport:20};$("cards").innerHTML="";$("recommendation").innerHTML="<strong>Ready when you are.</strong><p>Enter your trip details and compare all three Utah resorts.</p>";$("updated").textContent="Not yet calculated";});
+$("date").value=dateString(new Date());
+if(location.protocol==="https:"||location.protocol==="http:") $("siteUrl").value=location.href.split("?")[0];
+applyPreset("budget");
+</script>
+</body></html>
